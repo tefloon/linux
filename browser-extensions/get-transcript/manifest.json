@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "get-transcript",
+  "version": "0.1",
+  "description": "Toolbar button: save the current YouTube video's transcript via the local get-transcript tool.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzKd5AuKCOvrCXftDXOet/8Yyyjk8LptwKbA3bHPzuh0KauMZ5oZUlWuk0FFY5+omlO2xBQLkuKMik8griU+jKWI3KBxj0AnqCUv35PzIPkOhn4GjkSWl2XJxoB9ZRigci70A068cEOnl9fqa75Wqh2qwK+v5XBUOsQ6tF92phCAKz49sOoc3ExY5ODqJIDqSAQ55on4A7Tl/q94COczqH0dRlesZkUJ5pkHMYRXj4t5WI4Hpn2EftAZzpSfwbpYxQ7fzsrAKFzHecEHkrQNECRxLBdZpON9MLd86xz/LTr7s3/BJVka1U7Hu1hjAIPgEDGwZ1mMfoSath/HTsqphKwIDAQAB",
+  "permissions": ["activeTab", "nativeMessaging"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Save transcript" }
+}

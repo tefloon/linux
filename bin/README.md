@@ -5,6 +5,7 @@ Located in `bin/` and automatically symlinked to `~/.local/bin`:
 - [`cb`](#cb---clipboard-copy-tool) — print to stdout and copy to the clipboard in one pipe
 - [`create-playlist`](#create-playlist) — build an M3U playlist for an album folder (Jellyfin-friendly)
 - [`get-transcript`](#get-transcript---youtube-transcript-fetcher) — fetch a YouTube transcript to a file
+- [`get-transcript-host`](#get-transcript---youtube-transcript-fetcher) — native messaging host for the get-transcript browser button
 - [`graduate`](#graduate---symlink-helper) — move a config file to dotfiles repo and symlink it back
 - [`kebabify`](#kebabify) — rename files and folders to kebab-case
 - [`lxc`](#lxc---disposable-arch-container) — spin up a throwaway Arch container
@@ -66,6 +67,30 @@ Fetch a YouTube video's transcript and save it as a kebab-case `.txt` file:
 
 ```bash
    get-transcript https://youtu.be/VIDEO_ID
+   get-transcript -o ~/downloads/transcripts VIDEO_ID   # save elsewhere (dir is created)
+```
+
+**Browser button.** `get-transcript-host` is a native messaging host that lets the
+Helium extension in [`browser-extensions/get-transcript`](../browser-extensions/get-transcript)
+run this tool: click the toolbar button on a YouTube video and the transcript lands in
+`~/downloads/transcripts`, with a desktop notification (badge: `…` working, `✓` saved,
+`✗` failed, `!` host unreachable; hover for details).
+
+Setup on a new machine:
+1. `helium://extensions` → Developer mode → Load unpacked → `~/linux/browser-extensions/get-transcript`.
+   The manifest's `key` pins the ID to `micddklnmblfjkplfhkkkbpihdikccco`.
+2. Register the host (not in dotfiles — it holds an absolute path):
+
+```bash
+cat > ~/.config/net.imput.helium/NativeMessagingHosts/local.get_transcript.json <<EOF
+{
+  "name": "local.get_transcript",
+  "description": "Runs get-transcript for the get-transcript extension",
+  "path": "$HOME/linux/bin/get-transcript-host",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://micddklnmblfjkplfhkkkbpihdikccco/"]
+}
+EOF
 ```
 
 ## graduate - Symlink Helper

@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Native messaging host: lets the browser extension run get-transcript.
+
+Chromium starts this process when the extension calls sendNativeMessage(),
+passing the caller's origin as argv[1]. Messages on stdin/stdout are framed as a
+4-byte native-endian length followed by that many bytes of UTF-8 JSON. Stdout is
+reserved for that protocol, so the child's output is captured, never inherited.
+One request per process: read, run, reply, exit.
+"""
+
+import json
+import os
+import struct
+import subprocess
+import sys
+
+GET_TRANSCRIPT = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'get-transcript')
+OUTPUT_DIR = os.path.expanduser('~/downloads/transcripts')
+
+
+def read_message():
+    header = sys.stdin.buffer.read(4)
+    if len(header) < 4:
+        return None
+    (length,) = struct.unpack('=I', header)
+    return json.loads(sys.stdin.buffer.read(length))
+
+
+def send_message(obj):
+    data = json.dumps(obj).encode('utf-8')
+    sys.stdout.buffer.write(struct.pack('=I', len(data)) + data)
+    sys.stdout.buffer.flush()
+
+
+def notify(summary, body, urgency='normal'):
+    subprocess.run(['notify-send', '-a', 'get-transcript', '-u', urgency, summary, body],
+                   check=False)
+
+
+def main():
+    msg = read_message()
+    url = (msg or {}).get('url')
+    if not url:
+        send_message({'ok': False, 'error': 'no url in message'})
+        return
+
+    result = subprocess.run([GET_TRANSCRIPT, '-o', OUTPUT_DIR, url],
+                            capture_output=True, text=True)
+    lines = [l.strip() for l in result.stdout.splitlines() if l.strip()]
+
+    if result.returncode == 0:
+        saved = next((l.split('saved to ', 1)[1] for l in lines if 'saved to ' in l), OUTPUT_DIR)
+        notify('Transcript saved', os.path.basename(saved))
+        send_message({'ok': True, 'file': saved})
+    else:
+        error = (lines[-1] if lines else result.stderr.strip()) or f'exit code {result.returncode}'
+        notify('Transcript failed', error, urgency='critical')
+        send_message({'ok': False, 'error': error})
+
+
+if __name__ == '__main__':
+    main()

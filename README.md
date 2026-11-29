@@ -144,6 +144,7 @@ linux/
 ├── scripts/                    # Modular setup scripts
 ├── dotfiles/                   # Configuration files (symlinked to ~/ preserving their relative paths)
 ├── assets/                     # Themes, wallpapers, archives (copied/extracted to ~/.local/share)
+├── browser-extensions/         # Unpacked Helium/Chromium extensions (load via Developer mode)
 └── launch-scripts/             # Application launchers
 ```
 
