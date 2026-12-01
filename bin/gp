@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""gp — plot a math function inline in a sixel terminal (foot) via gnuplot.
+
+    gp sin(x)
+    gp e^x
+    gp 2x^2 - 3x + 1
+    gp 'tan(x), 1/x' -5 5     # several functions, optional x range at the end
+    gp b^x, x^2 0 3000 b=1.001..1.1   # slider: b moves from 1.001 to 1.1
+
+Slider keys: ←/→ or h/l step (1/50 of the range), H/L big step (1/10),
+a toggles fixed vs per-frame y axis, q or Ctrl-C quits.
+
+Write it the way you'd write it on paper: ^ for powers, e and pi as
+constants, ln for natural log, implicit multiplication (2x, 3(x+1), (x)(x), b x).
+In zsh use the `noglob gp` alias, so ( ) and ^ reach the script untouched.
+"""
+import fcntl
+import math
+import os
+import re
+import select
+import struct
+import subprocess
+import sys
+import termios
+import tty
+
+FG = "#c0caf5"  # foot foreground (Tokyo Night)
+FONT = "JetBrainsMono Nerd Font Propo,12"  # same family as foot; any fontconfig name works
+LINE_COLORS = ["#bb9af7", "#7dcfff", "#9ece6a", "#ff9e64", "#f7768e", "#e0af68"]
+DEFAULT_RANGE = (-10.0, 10.0)
+SAMPLES = 1000
+SLIDER_STEPS = 50  # one arrow press = 1/50 of the parameter range
+FRAME_DONE = "__gp_frame_done__"
+
+
+def to_gnuplot(expr: str, param: str | None = None) -> str:
+    """Paper-style math -> gnuplot (which is also valid Python with the math module)."""
+    s = expr.strip()
+    s = s.replace("^", "**")
+    # implicit multiplication: 2x, 2(, )(, )x, x(  (but not function calls like sin(, log10()
+    s = re.sub(r"(?<![\w.])(\d+(?:\.\d*)?)\s*([a-zA-Z(])", r"\1*\2", s)
+    s = re.sub(r"\)\s*([a-zA-Z0-9(])", r")*\1", s)
+    var = f"(?:x|{param})" if param else "x"
+    s = re.sub(rf"\b({var})\s*\(", r"\1*(", s)
+    # a variable, a space, then a name/number/paren: b x, x sin(x), x 2
+    s = re.sub(rf"\b({var})\s+(?=[a-zA-Z\d(])", r"\1*", s)
+    s = re.sub(r"\bln\b", "log", s)
+    # gnuplot does integer division on integer literals (1/2 == 0), so make them floats
+    # (not exponents: gnuplot gives (-2)**2.0 a complex result, but (-2)**2 is fine)
+    s = re.sub(r"(?<!\*\*)(?<!\*\*-)(?<![\w.])(\d+)(?![\w.])", r"\1.0", s)
+    return s
+
+
+def split_args(argv):
+    """Optional trailing name=from..to (slider), then optional two numbers (x range)."""
+    param = None
+    m = argv and re.fullmatch(r"([a-zA-Z]\w*)=(-?[\d.]+)\.\.(-?[\d.]+)", argv[-1])
+    if m:
+        name, p_lo, p_hi = m.group(1), float(m.group(2)), float(m.group(3))
+        if name in ("x", "e", "pi"):
+            sys.exit(f"gp: {name} can't be the slider parameter")
+        if p_lo == p_hi:
+            sys.exit("gp: slider range is empty")
+        param = (name, p_lo, p_hi)
+        argv = argv[:-1]
+    lo, hi = DEFAULT_RANGE
+    if len(argv) >= 3:
+        try:
+            lo, hi = float(argv[-2]), float(argv[-1])
+            argv = argv[:-2]
+        except ValueError:
+            pass
+    return " ".join(argv), lo, hi, param
+
+
+def split_functions(expr):
+    """Split on top-level commas only (not the ones inside f(a, b))."""
+    parts, depth, cur = [], 0, ""
+    for ch in expr:
+        depth += ch == "("
+        depth -= ch == ")"
+        if ch == "," and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    parts.append(cur)
+    return [p.strip() for p in parts if p.strip()]
+
+
+def y_range(funcs, lo, hi, params=({},)):
+    """Autoscale, unless poles (tan, 1/x) would squash everything: then clip to the bulk.
+
+    params: parameter settings to sample over (the whole slider sweep -> one fixed axis).
+    """
+    ns = {k: getattr(math, k) for k in dir(math) if not k.startswith("_")}
+    ns.update(e=math.e, pi=math.pi, abs=abs)
+    ys = []
+    n = max(SAMPLES // len(params), 200)
+    codes = [compile(f, "<expr>", "eval") for f in funcs]
+    for pv in params:
+        ns.update(pv)
+        for code in codes:
+            for i in range(n):
+                ns["x"] = lo + (hi - lo) * (i + 0.5) / n
+                try:
+                    y = float(eval(code, {"__builtins__": {}}, ns))
+                except (ValueError, ZeroDivisionError, OverflowError, TypeError):
+                    continue
+                if math.isfinite(y):
+                    ys.append(y)
+    if len(ys) < 10:
+        return None
+    ys.sort()
+    p05, p95 = ys[len(ys) // 20], ys[-len(ys) // 20 - 1]
+    bulk = p95 - p05
+    if bulk > 0 and (ys[-1] - ys[0]) > 20 * bulk:
+        pad = 0.5 * bulk
+        return p05 - pad, p95 + pad
+    return None
+
+
+def plot_size():
+    """Pixel size from the terminal (foot fills ws_xpixel/ws_ypixel), leaving room for the prompt."""
+    try:
+        with open("/dev/tty") as tty:
+            rows, cols, xpix, ypix = struct.unpack(
+                "HHHH", fcntl.ioctl(tty, termios.TIOCGWINSZ, b"\0" * 8)
+            )
+        if xpix and ypix:
+            cell_h = ypix / rows
+            w = int(xpix * 0.95)
+            h = min(ypix - 4 * cell_h, w * 0.62)
+            # whole text rows: the prompt printed after the image overwrites (and erases)
+            # whatever part of the image shares its row
+            h = int(h // cell_h * cell_h)
+            return max(w, 300), max(h, 200)
+    except OSError:
+        pass
+    return 800, 500
+
+
+def style(term_opts, w, h, lo, hi):
+    return f"""
+set term sixelgd {term_opts} truecolor background '#1a1b26' size {w},{h} font '{FONT}'
+e = exp(1)
+set samples {SAMPLES}
+set border 3 lc rgb '{FG}'
+set tics nomirror textcolor rgb '{FG}'
+set key textcolor rgb '{FG}'
+set title textcolor rgb '{FG}'
+set grid lc rgb '#3b4261'
+set xzeroaxis lc rgb '#565f89'
+set yzeroaxis lc rgb '#565f89'
+set xrange [{lo}:{hi}]
+set bmargin 4  # keep the x labels clear of the image's last row (see plot_size)
+"""
+
+
+def plot_cmd(funcs, raw_funcs):
+    return "plot " + ", ".join(
+        f"{f} title \"{t.replace(chr(34), '')}\" lw 2 lc rgb '{LINE_COLORS[i % len(LINE_COLORS)]}'"
+        for i, (f, t) in enumerate(zip(funcs, raw_funcs))
+    )
+
+
+def yrange_cmd(yr):
+    return f"set yrange [{yr[0]}:{yr[1]}]" if yr else "set autoscale y"
+
+
+# sqrt/log outside their domain just leave gaps; gnuplot warns about it anyway
+NOISE = ("complex-valued", "line 0: warning", FRAME_DONE)
+
+
+def report(stderr_lines):
+    err = [l for l in stderr_lines if l.strip() and not any(n in l for n in NOISE)]
+    if err:
+        print("\n".join(err), file=sys.stderr)
+
+
+def static_plot(funcs, raw_funcs, lo, hi, yr):
+    w, h = plot_size()
+    script = style("scroll", w, h, lo, hi) + yrange_cmd(yr) + "\n" + plot_cmd(funcs, raw_funcs) + "\n"
+    res = subprocess.run(["gnuplot"], input=script, text=True, stderr=subprocess.PIPE)
+    report(res.stderr.splitlines())
+    sys.exit(res.returncode)
+
+
+def window_size():
+    """Whole terminal in pixels (slider mode owns the screen), minus a line of slack."""
+    try:
+        with open("/dev/tty") as t:
+            rows, cols, xpix, ypix = struct.unpack(
+                "HHHH", fcntl.ioctl(t, termios.TIOCGWINSZ, b"\0" * 8)
+            )
+        if xpix and ypix:
+            return max(int(xpix * 0.98), 300), max(int(ypix - 1.5 * ypix / rows), 200)
+    except OSError:
+        pass
+    return 800, 500
+
+
+def read_keys(fd, timeout):
+    """All bytes waiting on fd (blocking up to timeout for the first)."""
+    data = b""
+    while select.select([fd], [], [], timeout)[0]:
+        chunk = os.read(fd, 1024)
+        if not chunk:
+            break
+        data += chunk
+        timeout = 0  # after the first read, only drain what's already queued
+    return data
+
+
+def key_delta(data):
+    """Net slider movement from a burst of keypresses; None means quit."""
+    delta, toggle = 0, False
+    i = 0
+    while i < len(data):
+        if data[i:i + 3] in (b"\x1b[C", b"\x1bOC"):
+            delta += 1; i += 3; continue
+        if data[i:i + 3] in (b"\x1b[D", b"\x1bOD"):
+            delta -= 1; i += 3; continue
+        c = chr(data[i]); i += 1
+        if c in "qQ\x03":
+            return None, False
+        delta += {"l": 1, "h": -1, "L": 5, "H": -5}.get(c, 0)
+        toggle ^= c == "a"
+    return delta, toggle
+
+
+def slider(funcs, raw_funcs, lo, hi, param):
+    name, p_lo, p_hi = param
+    values = [p_lo + (p_hi - p_lo) * k / SLIDER_STEPS for k in range(SLIDER_STEPS + 1)]
+    fixed_yr = y_range(funcs, lo, hi, [{name: v} for v in values[::5]])
+    fixed = True
+
+    if not sys.stdin.isatty():
+        sys.exit("gp: the slider needs an interactive terminal")
+    fd = sys.stdin.fileno()
+    saved = termios.tcgetattr(fd)
+    w, h = window_size()
+    gp = subprocess.Popen(
+        ["gnuplot"], stdin=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1
+    )
+    errors = []
+
+    def draw(k):
+        v = values[k]
+        yr = fixed_yr if fixed else y_range(funcs, lo, hi, [{name: v}])
+        mode = "fixed y" if fixed else "auto y"
+        gp.stdin.write(
+            f"{name} = {v!r}\n{yrange_cmd(yr)}\n"
+            f"set title \"{name} = {v:.6g}     ←/→ step · H/L ×5 · a: {mode} · q quit\"\n"
+            f"{plot_cmd(funcs, raw_funcs)}\nprint \"{FRAME_DONE}\"\n"
+        )
+        gp.stdin.flush()
+        for line in gp.stderr:  # wait for the frame, so held-down keys don't queue up frames
+            if FRAME_DONE in line:
+                break
+            errors.append(line.rstrip())
+
+    try:
+        sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[2J")  # alt screen, hide cursor, clear
+        sys.stdout.flush()
+        tty.setcbreak(fd)
+        gp.stdin.write(style("anchor", w, h, lo, hi))
+        k = 0
+        draw(k)
+        while True:
+            delta, toggle = key_delta(read_keys(fd, None))
+            if delta is None:
+                break
+            if toggle:
+                fixed = not fixed
+            new_k = min(max(k + delta, 0), SLIDER_STEPS)
+            if new_k != k or toggle:
+                k = new_k
+                draw(k)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        termios.tcsetattr(fd, termios.TCSADRAIN, saved)
+        sys.stdout.write("\x1b[?25h\x1b[?1049l")  # show cursor, leave alt screen
+        sys.stdout.flush()
+        try:
+            gp.stdin.close()
+        except BrokenPipeError:
+            pass
+        gp.wait()
+        report(errors)
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print(__doc__.strip())
+        return
+    raw, lo, hi, param = split_args(sys.argv[1:])
+    raw_funcs = split_functions(raw)
+    funcs = [to_gnuplot(f, param[0] if param else None) for f in raw_funcs]
+
+    try:
+        if param:
+            # validate once with the parameter set; the real ranges come later
+            y_range(funcs, lo, hi, [{param[0]: param[1]}])
+        else:
+            yr = y_range(funcs, lo, hi)
+    except SyntaxError as err:
+        sys.exit(f"gp: can't parse {raw!r} -> {', '.join(funcs)!r}: {err.msg}")
+    except NameError as err:
+        hint = "" if param else "  (for a slider, add e.g. b=1..5 at the end)"
+        sys.exit(f"gp: unknown name in {raw!r}: {err}{hint}")
+
+    if param:
+        slider(funcs, raw_funcs, lo, hi, param)
+    else:
+        static_plot(funcs, raw_funcs, lo, hi, yr)
+
+
+if __name__ == "__main__":
+    main()

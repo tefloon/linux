@@ -258,6 +258,10 @@ mkcd() {
   mkdir -p "$1" && cd "$1"
 }
 
+# Plot math functions inline (~/linux/bin/gp): gp sin(x), gp e^x, gp 'tan(x), x' -5 5
+# noglob so zsh passes ( ) and ^ through instead of treating them as glob patterns
+alias gp='noglob gp'
+
 # yazi with a fix to return to the folder that was open
 function y() {
 	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
