@@ -1,0 +1,50 @@
+# instantmenu appearance — palette taken from foot/waybar (Tokyo-Night-ish, muted).
+# Colors accept #RRGGBBAA; translucency is blurred by the Hyprland layer rule.
+font = "JetBrainsMono Nerd Font Propo:size=13"
+
+[colors.normal]
+foreground = "#c0caf5"
+background = "#1a1b26d9"   # foot: 1a1b26 @ 0.85
+detail     = "#5c6370"
+
+# waybar-style active state: tinted background, colored text.
+# Tints are pre-blended over #1a1b26 (solid): low-alpha colors render washed out.
+[colors.selected]
+foreground = "#61afef"
+background = "#253144"
+detail     = "#253144"   # = background: hides the 4px accent strip under the selected row
+
+[colors.hover]
+foreground = "#c0caf5"
+background = "#272937"
+detail     = "#272937"   # = background: the selected row's label uses this scheme too
+
+[colors.highlight]
+foreground = "#e5c07b"
+background = "#1a1b26d9"
+detail     = "#e5c07b"
+
+[colors.fade]
+foreground = "#5c6370"
+background = "#1a1b26d9"
+detail     = "#5c6370"
+
+[colors.output]
+foreground = "#98c379"
+background = "#2d3432"
+detail     = "#98c379"
+
+[colors.green]
+foreground = "#98c379"
+background = "#2d3432"
+detail     = "#98c379"
+
+[colors.yellow]
+foreground = "#e5c07b"
+background = "#383433"
+detail     = "#e5c07b"
+
+[colors.red]
+foreground = "#e06c75"
+background = "#382732"
+detail     = "#e06c75"

@@ -154,14 +154,15 @@ The Hyprland configuration is modular and organized:
 
 ```
 ~/.config/hypr/
-├── hyprland.conf               # Main config (sources all others)
+├── hyprland.lua                # Main config (requires all others)
 └── hyprland/
-    ├── env.conf                # Environment variables
-    ├── execs.conf              # Autostart applications
-    ├── general.conf            # Window manager settings
-    ├── keybinds.conf           # Key bindings
-    ├── rules.conf              # Window rules & workspace assignments
-    └── colors.conf             # Color scheme
+    ├── variables.lua           # Shared variables (apps, paths, mainMod)
+    ├── env.lua                 # Environment variables
+    ├── execs.lua               # Autostart applications
+    ├── general.lua             # Window manager settings & animations
+    ├── keybinds.lua            # Key bindings
+    ├── rules.lua               # Window/layer rules & workspace assignments
+    └── colors.lua              # Color scheme
 ```
 
 ---
@@ -263,7 +264,7 @@ Additional auto-starts:
 | `Print` | Screenshot selection |
 | `Super + Print` | Screenshot full screen |
 
-*Note: Full keybindings are defined in `~/.config/hypr/hyprland/keybinds.conf`*
+*Note: Full keybindings are defined in `~/.config/hypr/hyprland/keybinds.lua`*
 
 ---
 
@@ -297,10 +298,10 @@ dotfiles/.zshrc → ~/.zshrc
 
 ### Personalizing the Setup
 
-- **Monitor layout**: Edit `~/.config/hypr/hyprland/rules.conf`
-- **Keybindings**: Modify `~/.config/hypr/hyprland/keybinds.conf`
-- **Autostart apps**: Update `~/.config/hypr/hyprland/execs.conf`
-- **Colors/theme**: Adjust `~/.config/hypr/hyprland/colors.conf` and Waybar configs
+- **Monitor layout**: Edit `~/.config/hypr/hyprland/rules.lua`
+- **Keybindings**: Modify `~/.config/hypr/hyprland/keybinds.lua`
+- **Autostart apps**: Update `~/.config/hypr/hyprland/execs.lua`
+- **Colors/theme**: Adjust `~/.config/hypr/hyprland/colors.lua` and Waybar configs
 - **Custom hosts**: Edit `dotfiles/hosts` (automatically linked to `/etc/hosts`)
 - **Drive mounts**: Edit `bootstrap.sh` to customize `/etc/fstab` entries
 
@@ -356,8 +357,8 @@ sudo ln -sf /usr/share/icons/Bibata-Modern-Classic /usr/share/icons/default
 # Check monitor names
 hyprctl monitors
 
-# Update hyprland/rules.conf with correct names
-nano ~/.config/hypr/hyprland/rules.conf
+# Update hyprland/rules.lua with correct names
+nano ~/.config/hypr/hyprland/rules.lua
 
 # Reload Hyprland
 hyprctl reload
