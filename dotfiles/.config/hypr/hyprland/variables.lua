@@ -7,7 +7,7 @@ return {
     notes            = "obsidian",
     menu             = os.getenv("HOME") .. "/.local/share/launch-scripts/imenu-launch.sh",
     mainMod          = "SUPER",
-    fileManager      = "nautilus --new-window",
+    fileManager      = "luciole",
     editor           = "subl",
     browser          = "helium-browser",
     launchScriptsDir = os.getenv("HOME") .. "/.local/share/launch-scripts",

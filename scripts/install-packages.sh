@@ -110,7 +110,6 @@ install_pkg "atool"                       # Archive extraction/creation wrapper
 install_pkg "unrar"                       # RAR archive extraction
 install_pkg "tree"                        # Directory tree visualization
 install_pkg "yazi"                        # Terminal file manager
-install_pkg "nautilus"                    # File manager
 
 # --- FILE TRANSFER & ENCRYPTION ---
 install_pkg "age"                         # Simpler digital signing
@@ -194,6 +193,7 @@ install_pkg "iptables-nft"                # Network packet filtering
 install_pkg "corectrl"                    # AMD GPU control panel
 
 # --- AUR PACKAGES (Third-party/Community) ---
+install_aur_pkg "luciole-git"             # File manager (native Wayland)
 install_aur_pkg "instantmenu-bin"         # Launcher / dmenu-style menus (imenu-* scripts)
 install_aur_pkg "tmatrix"                 # Matrix-like screensaver
 install_aur_pkg "dragon-drop"             # Creates a widget to drag files from

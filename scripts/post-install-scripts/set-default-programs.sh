@@ -72,7 +72,7 @@ xdg-mime default calibre-ebook-viewer.desktop application/vnd.amazon.ebook
 xdg-mime default foot.desktop application/x-terminal-emulator
 
 # File manager
-xdg-mime default org.gnome.Nautilus.desktop inode/directory
+xdg-mime default dev.noctalia.luciole.desktop inode/directory
 
 # Email (if you handle email files)
 # xdg-mime default thunderbird.desktop x-scheme-handler/mailto
