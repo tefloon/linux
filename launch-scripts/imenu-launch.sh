@@ -110,8 +110,15 @@ choice=$(cached_apps | instantmenu -a 0 --no-outside-close --line-height 30 -i -
 # Accept only something shaped like a desktop ID we generated.
 [[ $choice == *.desktop && $choice != */* && $choice != -* ]] || exit 1
 
+# uwsm only accepts IDs matching [a-zA-Z0-9_][a-zA-Z0-9_.-]*.desktop, but Steam
+# names shortcuts after the game ("Slay the Spire 2.desktop"). Those go via
+# gtk-launch (GIO accepts any ID), still wrapped in a uwsm scope.
 if uwsm check is-active 2>/dev/null; then
-    exec uwsm app -- "$choice"
+    if [[ $choice =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*\.desktop$ ]]; then
+        exec uwsm app -- "$choice"
+    else
+        exec uwsm app -- gtk-launch "${choice%.desktop}"
+    fi
 else
     exec gtk-launch "${choice%.desktop}"
 fi
