@@ -56,12 +56,12 @@ xdg-mime default mpv.desktop video/ogg              # .ogv
 # Note: These would only apply to local audio files, not streaming
 
 # Archives (file manager or archive manager)
-xdg-mime default org.gnome.Nautilus.desktop application/zip
-xdg-mime default org.gnome.Nautilus.desktop application/x-tar
-xdg-mime default org.gnome.Nautilus.desktop application/x-compressed-tar
-xdg-mime default org.gnome.Nautilus.desktop application/x-bzip-compressed-tar
-xdg-mime default org.gnome.Nautilus.desktop application/x-xz-compressed-tar
-xdg-mime default org.gnome.Nautilus.desktop application/x-rar-compressed
+xdg-mime default dev.noctalia.luciole.desktop application/zip
+xdg-mime default dev.noctalia.luciole.desktop application/x-tar
+xdg-mime default dev.noctalia.luciole.desktop application/x-compressed-tar
+xdg-mime default dev.noctalia.luciole.desktop application/x-bzip-compressed-tar
+xdg-mime default dev.noctalia.luciole.desktop application/x-xz-compressed-tar
+xdg-mime default dev.noctalia.luciole.desktop application/x-rar-compressed
 
 # E-books (Calibre)
 xdg-mime default calibre-ebook-viewer.desktop application/epub+zip
