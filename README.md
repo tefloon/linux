@@ -32,7 +32,7 @@ This repository contains my personal dotfiles and automated setup scripts for qu
 - **Symlinked dotfiles** for all configs (`hypr`, `waybar`, `kitty`, `.zshrc`, etc.)
 - **Bitwarden CLI integration** for secrets management (SSH keys, API tokens)
 - **Custom productivity scripts** and shell aliases
-- **Modern Wayland tooling**: `wofi`, `swaylock`, `grim`, `slurp`, `mako`
+- **Modern Wayland tooling**: `instantmenu`, `swaylock`, `grim`, `slurp`, `mako`
 - **Multi-monitor support** with workspace assignments
 - **Asset management** with automatic extraction and symlinking
 - **Personal host configuration** and SSH key management
@@ -100,7 +100,7 @@ The script will look for notes with "secret" in the name, extract the contents p
 ### Core Hyprland Stack
 - **Compositor & Session**: `hyprland`, `uwsm`
 - **Wallpaper & Bar**: `hyprpaper`, `waybar`
-- **Launcher & Terminal**: `wofi`, `kitty`
+- **Launcher & Terminal**: `instantmenu`, `kitty`
 - **Notifications & Lock**: `mako`, `swaylock`
 - **Clipboard & Screenshots**: `wl-clipboard`, `cliphist`, `grim`, `slurp`
 - **Portals**: `polkit-kde-agent`, `xdg-desktop-portal-hyprland`
@@ -250,7 +250,7 @@ Additional auto-starts:
 | Binding | Action |
 |---------|---------|
 | `Super + T` | Open terminal (kitty) |
-| `Super + D` | Application launcher (wofi) |
+| `Super + R` | Application launcher (instantmenu) |
 | `Super + F` | Notes (Obsidian) |
 | `Super + R` | Text editor (Sublime) |
 | `Super + B` | Browser (Thorium) |

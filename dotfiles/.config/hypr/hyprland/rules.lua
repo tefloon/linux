@@ -167,7 +167,7 @@ hl.window_rule({ match = { class = "Slay the Spire" },       fullscreen = true }
 hl.window_rule({ match = { class = "Kodi" },                 fullscreen = true })
 
 -- Layer rules
-hl.layer_rule({ match = { namespace = "wofi" },    animation = "fade" })
+hl.layer_rule({ match = { namespace = "instantmenu" }, no_anim = true, blur = true, ignore_alpha = 0.2 })
 hl.layer_rule({ match = { namespace = "overlay" }, no_anim = true })
 
 -- to get rid of animation artefacts on floating windows

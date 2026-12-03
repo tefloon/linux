@@ -21,7 +21,7 @@ if [[ -f "$STATE_FILE" ]]; then
     })'
 
     # Re-enable the clipboard history keybind
-    hyprctl eval "hl.bind('CONTROL + grave', hl.dsp.exec_cmd('$HOME/.local/share/launch-scripts/wofi-clip-history.sh'))"
+    hyprctl eval "hl.bind('CONTROL + grave', hl.dsp.exec_cmd('$HOME/.local/share/launch-scripts/imenu-clip-history.sh'))"
 
     pkill -x -RTMIN+12 waybar
     notify-send "Game Mode" "Disabled - Full desktop restored" -t 2000

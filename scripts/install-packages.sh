@@ -50,7 +50,6 @@ install_pkg "uwsm"                        # Wayland session manager
 install_pkg "hyprland"                    # Wayland compositor (window manager)
 install_pkg "hyprpaper"                   # Wallpaper daemon for Hyprland
 install_pkg "waybar"                      # System bar
-install_pkg "wofi"                        # Dropdown menus
 install_pkg "mako"                        # Notification daemon for Wayland
 install_pkg "libnotify"                   # Notification daemon for Wayland
 install_pkg "swaylock"                    # Screen locker for Wayland
@@ -195,6 +194,7 @@ install_pkg "iptables-nft"                # Network packet filtering
 install_pkg "corectrl"                    # AMD GPU control panel
 
 # --- AUR PACKAGES (Third-party/Community) ---
+install_aur_pkg "instantmenu-bin"         # Launcher / dmenu-style menus (imenu-* scripts)
 install_aur_pkg "tmatrix"                 # Matrix-like screensaver
 install_aur_pkg "dragon-drop"             # Creates a widget to drag files from
 install_aur_pkg "ferdium-bin"             # Multi-platform messaging app

@@ -76,7 +76,7 @@ hl.bind(mainMod .. " + F9",  hl.dsp.exec_cmd("~/.local/bin/picker"))
 
 -- --- Clipboard history ---
 -- NOTE: gamemode-toggle.sh unbinds/rebinds this at runtime via `hyprctl eval`.
-hl.bind("CONTROL + grave", hl.dsp.exec_cmd(vars.launchScriptsDir .. "/wofi-clip-history.sh"))
+hl.bind("CONTROL + grave", hl.dsp.exec_cmd(vars.launchScriptsDir .. "/imenu-clip-history.sh"))
 
 -- --- Launch Claude ---
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(vars.launchScriptsDir .. "/launch-claude.sh"))
@@ -97,8 +97,8 @@ hl.bind("MOD3 + I", hl.dsp.exec_cmd([[notify-send "Window Info" "$(hyprctl activ
 -- Copy the active window's class.
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd([[$(hyprctl activewindow | awk '/class:/ {print $2}' | wl-copy)]]))
 
-hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(vars.launchScriptsDir .. "/wofi-search-internet.sh"))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(vars.launchScriptsDir .. "/wofi-toggle.sh"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(vars.launchScriptsDir .. "/imenu-search-internet.sh"))
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(vars.launchScriptsDir .. "/imenu-launch.sh"))
 
 -- Column moves (scrolling layout)
 hl.bind(mainMod .. " + period", hl.dsp.layout("move +col"))

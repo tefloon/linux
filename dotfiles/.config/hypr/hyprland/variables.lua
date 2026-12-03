@@ -5,7 +5,7 @@
 return {
     terminal         = "footclient",
     notes            = "obsidian",
-    menu             = os.getenv("HOME") .. "/.config/wofi/wofi-toggle.sh",
+    menu             = os.getenv("HOME") .. "/.local/share/launch-scripts/imenu-launch.sh",
     mainMod          = "SUPER",
     fileManager      = "nautilus --new-window",
     editor           = "subl",
