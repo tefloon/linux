@@ -69,7 +69,7 @@ hl.bind(mainMod .. " + mouse:272",  hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273",  hl.dsp.window.resize(), { mouse = true })
 
 -- --- Screenshots (Wayland Native) ---
-hl.bind(mainMod .. " + F11", hl.dsp.exec_cmd("~/.local/bin/screenshot-with-window"))
+hl.bind(mainMod .. " + F11", hl.dsp.exec_cmd("~/.local/bin/screenshot-float"))
 hl.bind(mainMod .. " + F12", hl.dsp.exec_cmd("~/.local/bin/screenshot"))
 hl.bind(mainMod .. " + F10", hl.dsp.exec_cmd("~/.local/bin/ocr"))
 hl.bind(mainMod .. " + F9",  hl.dsp.exec_cmd("~/.local/bin/picker"))

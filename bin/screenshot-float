@@ -1,0 +1,30 @@
+#!/bin/bash
+set -e
+# Screenshot a region and pin it as a bare floating window, same size and
+# same spot as the capture (e.g. lyrics next to a music video).
+# No editing, no file saved. Close with q or Escape.
+
+# Pick the region first: a cancelled slurp (Esc) exits here.
+geom=$(slurp)            # "x,y WxH"
+pos=${geom% *}           # "x,y"
+size=${geom#* }          # "WxH"
+
+# slurp reports logical px; at monitor scale 1 that equals image px.
+# Inline Lua (-e) runs after swayimg's normal config and strips it down:
+#   bind_reset   - drop default keys/mouse (zoom, gallery, etc.)
+#   drag_button  - no drag binding option exists, so park it on a button
+#                  basically nobody has (MouseExtra)
+#   on_scroll    - no-op, so scrolling doesn't pan the image
+lua='
+swayimg.text.visible = false
+swayimg.viewer.default_scale = "real"
+swayimg.viewer.default_position = "topleft"
+swayimg.viewer.drag_button = "MouseExtra"
+swayimg.viewer.bind_reset()
+swayimg.viewer.on_scroll(function() end)
+swayimg.viewer.on_mouse("MouseLeft", function() end)  -- silences "Unhandled mouse"
+swayimg.viewer.on_key({"q", "Escape"}, function() swayimg.exit() end)
+'
+
+grim -g "$geom" - | swayimg -a screenshot-float -P "$pos" -S "${size/x/,}" -e "$lua" - &
+disown

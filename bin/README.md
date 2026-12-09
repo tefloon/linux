@@ -16,6 +16,7 @@ Located in `bin/` and automatically symlinked to `~/.local/bin`:
 - [`screen-dimmer`](#screen-dimmer---screen-brightness-dimmer) — control screen brightness
 - [`screenshot`](#screenshot---screenshot-to-clipboard) — screenshot a region to the clipboard
 - [`screenshot-with-window`](#screenshot-with-window---screenshot-with-annotation) — screenshot, annotate, then copy
+- [`screenshot-float`](#screenshot-float---pin-a-screenshot-on-screen) — pin a region as a floating window (SUPER+F11)
 - [`tokens`](#tokens---token-counter) — count tokens in text or files
 
 ## `cb` - Clipboard Copy Tool
@@ -228,6 +229,14 @@ Take a screenshot with satty annotation tool for markup before copying:
 
 ```bash
    screenshot-with-window  # Select region, annotate, then copy
+```
+
+## `screenshot-float` - Pin a Screenshot on Screen
+Snipaste-style pin: capture a region and show it as a bare floating window (swayimg),
+same size and spot as the capture. No overlay, no pan/zoom. Move with SUPER+drag, close with q/Esc.
+
+```bash
+   screenshot-float  # Select region, it stays pinned in place
 ```
 
 ## `tokens` - Token Counter
