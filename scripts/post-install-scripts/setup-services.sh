@@ -42,6 +42,7 @@ enable_service "sddm.service"          # Launcher service
 # Optional services (uncomment if needed)
 # enable_service "ufw"                 # Firewall
 enable_service "avahi-daemon"          # Local network discovery
+enable_service "fstrim.timer"          # Weekly SSD TRIM
 # syncthing.service is enabled by setup-syncthing.sh, after the identity is restored
 
 # Add user to groups

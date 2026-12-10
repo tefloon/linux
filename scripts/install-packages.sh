@@ -46,6 +46,16 @@ install_pkg "pacman-contrib"              # paccache (for cache cleanup at the e
 install_pkg "sddm"                        # Login manager/launcher
 install_pkg "uwsm"                        # Wayland session manager
 
+# --- BASE SYSTEM (EndeavourOS usually brings these; listed so no-desktop installs get them too) ---
+install_pkg "networkmanager"              # Network management (enabled in setup-services.sh)
+install_pkg "pipewire-pulse"              # PulseAudio API on PipeWire (class-audio configs)
+install_pkg "pipewire-alsa"               # ALSA apps on PipeWire
+install_pkg "wireplumber"                 # PipeWire session manager
+install_pkg "bluez"                       # Bluetooth stack
+install_pkg "bluez-utils"                 # bluetoothctl
+install_pkg "noto-fonts"                  # Noto Sans Mono (Waybar font)
+install_pkg "noto-fonts-emoji"            # Emoji
+
 # --- HYPRLAND CORE ---
 install_pkg "hyprland"                    # Wayland compositor (window manager)
 install_pkg "hyprpaper"                   # Wallpaper daemon for Hyprland
