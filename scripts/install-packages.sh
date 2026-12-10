@@ -70,6 +70,7 @@ install_pkg "qt6ct"                       # Qt6 configuration tool
 install_pkg "xorg-xwayland"               # X11 compatibility layer for Wayland
 install_pkg "brightnessctl"               # Screen brightness control
 install_pkg "upower"                      # Battery/power management info
+install_pkg "gnome-keyring"               # Secret service (started in execs.lua; Helium/Ferdium logins)
 install_pkg "papirus-icon-theme"          # GTK icon theme
 
 # --- TERMINALS & SHELLS ---
@@ -78,6 +79,7 @@ install_pkg "foot"                        # Modern, super-fast CPU-only terminal
 install_pkg "starship"                    # Modern, fast terminal prompt
 install_pkg "zsh-syntax-highlighting"     # Syntax highlighting for zsh
 install_pkg "zsh-autosuggestions"         # Auto-suggestions for zsh
+install_pkg "nushell"                     # Structured-data shell (config in dotfiles)
 
 # --- CLI PRODUCTIVITY TOOLS ---
 install_pkg "tesseract"                   # OCR engine (for bin/ocr script)
@@ -98,6 +100,12 @@ install_pkg "fd"                          # Find files
 install_pkg "ugrep"                       # Search files for strings
 install_pkg "aria2"                       # CLI Torrent downloader
 install_pkg "nmap"                        # Network mapper
+install_pkg "gnuplot"                     # Plotting (bin/gp)
+install_pkg "imagemagick"                 # Image conversion (bin/jpg2pdf)
+install_pkg "pandoc-cli"                  # Document converter (bin/mdv)
+install_pkg "python-slugify"              # slugify command (bin/kebabify)
+install_pkg "typst"                       # Typesetting
+install_pkg "translate-shell"             # trans: translation in the terminal
 
 # --- PYTHON PACKAGES ---
 install_pkg "python-astral"               # Needed for the moon phase script
@@ -121,6 +129,7 @@ install_aur_pkg "wiki-tui"                # Wikipedia terminal interface
 install_pkg "hwinfo"                      # Hardware information
 install_pkg "fastfetch"                   # Display system info
 install_pkg "hyperfine"                   # Benchmark scripts / code
+install_pkg "libva-utils"                 # vainfo (bin/gpu-check)
 
 # --- SECURITY & PRIVACY ---
 install_pkg "gnupg"                       # GPG encryption (for retrieve-secrets.sh)
@@ -140,6 +149,11 @@ install_pkg "micro"                       # Simple but sane text editor
 install_pkg "lazygit"                     # Git management tool
 install_pkg "glow"                        # Command-line markdown renderer
 install_pkg "ncdu"                        # Disk usafge analyzer
+install_pkg "uv"                          # Python tool/env manager (music-viz, piper)
+install_pkg "github-cli"                  # gh: GitHub CLI
+install_pkg "wrangler"                    # Cloudflare Workers CLI
+install_aur_pkg "claude-code"             # Claude Code CLI
+install_aur_pkg "marimo"                  # Reactive Python notebooks
 
 # --- FONTS ---
 install_pkg "ttf-jetbrains-mono-nerd"     # JetBrains Mono with Nerd Font icons
@@ -155,6 +169,13 @@ install_pkg "loupe"                       # GNOME Image viewer
 install_pkg "sox"                         # Audio processing toolkit
 install_pkg "ffmpeg"                      # Audio/video conversion toolkit
 install_pkg "img2pdf"                     # Losslessly convert images to PDF
+install_pkg "swayimg"                     # Image viewer (bin/screenshot-float pins)
+install_pkg "imv"                         # Image viewer (window rule in rules.lua)
+install_pkg "pavucontrol"                 # PulseAudio/PipeWire volume control (Waybar click)
+install_pkg "whisper-cpp"                 # Speech to text (bin/dictate, whisper-server)
+install_pkg "ggml-vulkan"                 # GPU backend for whisper-cpp (without it Whisper runs on the CPU)
+install_pkg "wtype"                       # Types text into Wayland windows (bin/dictate)
+install_pkg "ollama-vulkan"               # Local LLMs on the GPU (bin/dictate)
 
 # --- NETWORKING & CONNECTIVITY ---
 install_pkg "qbittorrent"                 # BitTorrent client
@@ -171,16 +192,20 @@ install_pkg "thunderbird"                 # E-mail client
 install_aur_pkg "obsidian"                # Note-taking application
 install_pkg "calibre"                     # E-book management
 install_pkg "libqalculate"                # Calculator library
+install_aur_pkg "learnharness-bin"        # Adaptive teaching agent harness
 
 # --- CREATIVE APPLICATIONS ---
 install_pkg "krita"                       # Full-fledged raster image editor
 install_pkg "obs-studio"                  # Video streaming software
+install_aur_pkg "audacity4-bin"           # Audio editor (Audacity 4)
 
 # --- GAMING ---
 install_pkg "steam"                       # Gaming platform
 install_pkg "vulkan-radeon"               # AMD Vulkan graphics drivers
 install_pkg "lib32-vulkan-radeon"         # 32-bit AMD Vulkan drivers for games
 install_pkg "vulkan-tools"                # Vulkan utilities and diagnostics
+install_aur_pkg "heroic-games-launcher-bin" # GOG/Epic launcher
+install_aur_pkg "proton-ge-custom-bin"    # Proton GE for Steam/Heroic
 
 # --- VIRTUALIZATION ---
 install_pkg "virt-manager"                # GUI for managing VMs
@@ -188,6 +213,7 @@ install_pkg "qemu-desktop"                # Virtual machines (x86_64 only; qemu-
 install_pkg "dnsmasq"                     # Lightweight DNS/DHCP for VM networking
 install_pkg "ebtables"                    # Ethernet bridge filtering (for VM networking)
 install_pkg "iptables-nft"                # Network packet filtering
+install_pkg "lxc"                         # Linux containers (bin/lxc)
 
 # --- SYSTEM TOOLS ---
 install_pkg "corectrl"                    # AMD GPU control panel
@@ -202,6 +228,7 @@ install_aur_pkg "spotify"                 # Music streaming
 install_aur_pkg "helium-browser-bin"      # Fast, minimal, private, Chrome-based browser
 install_aur_pkg "adw-gtk-theme-git"       # Adwaita GTK theme (development version)
 install_aur_pkg "catppuccin-cursors-mocha" # Cursor theme (XCursor + hyprcursor), Mocha Dark used
+install_aur_pkg "sddm-silent-theme"       # SDDM login theme (set in system-configs/sddm.conf.d)
 install_aur_pkg "hyprpicker"              # Wayland color picker utility
 install_aur_pkg "wlogout"                 # Wayland logout utility
 install_aur_pkg "rustdesk-bin"            # Remote system control utility

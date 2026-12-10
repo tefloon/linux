@@ -39,3 +39,6 @@ fi
 
 echo "Setting up dictionaries..."
 bash "$SCRIPT_DIR/post-install-scripts/setup-dictionary.sh"
+
+echo "Setting up dictation..."
+bash "$SCRIPT_DIR/post-install-scripts/setup-dictation.sh"

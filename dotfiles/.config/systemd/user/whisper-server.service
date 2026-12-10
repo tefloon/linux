@@ -1,0 +1,14 @@
+[Unit]
+Description=whisper.cpp server for dictate (keeps the model in VRAM)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/whisper-server --host 127.0.0.1 --port 8178 \
+    -m %h/.local/share/whisper/ggml-large-v3-turbo-q5_0.bin \
+    --vad --vad-model %h/.local/share/whisper/ggml-silero-v5.1.2.bin \
+    -nt -l en
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

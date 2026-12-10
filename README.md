@@ -42,30 +42,18 @@ This repository contains my personal dotfiles and automated setup scripts for qu
 
 ## Quick Start
 
-### 1. Bootstrap Installation
+### 1. Installation
 
-After installing a minimal Arch Linux or EndeavourOS (use the "No Desktop" option), run the bootstrap script as root:
+Install EndeavourOS with the "No Desktop" option, then as your regular user:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/tefloon/linux/main/bootstrap.sh | sudo bash
-```
-
-**What the bootstrap script does:**
-- Installs git if not present
-- Clones this repository to your user's home directory (`~/linux`)
-- Runs the main setup script (`setup.sh`) as your user
-- Configures `/etc/fstab` with personal drive mounts (customize in bootstrap.sh before running)
-- Links personal hosts file to `/etc/hosts`
-- Switches git remote to SSH for easier future updates
-
-**If you prefer manual installation:**
-```bash
-# As regular user
-cd ~
-git clone https://github.com/tefloon/linux.git
-cd linux
+sudo pacman -S --needed git
+git clone https://github.com/tefloon/linux.git ~/linux
+cd ~/linux
 ./setup.sh
 ```
+
+`setup.sh` mounts the data disk itself (`scripts/setup-storage.sh` finds it by the label `chmury`), so `/etc/fstab` needs no manual edits.
 
 ### 2. Post-Install Setup
 
@@ -75,8 +63,7 @@ cd linux
    - Auto-started applications (Ferdium, Obsidian)
    - Custom wallpaper and cursor theme (Catppuccin Mocha Dark)
 3. **Run `sudo tailscale up` to join the tailnet**
-4. **Run `retrieve-secrets.sh` to get all the SSH keys, .env, GPG etc. from Bitwarden**
-5. **Setup the SDDM theme by running `bash -c "$(curl -fsSL https://raw.githubusercontent.com/keyitdev/sddm-astronaut-theme/master/setup.sh)`"
+4. **Run `retrieve-secrets.sh` to get all the SSH keys, .env, GPG etc. from Bitwarden**, then switch the repo to SSH: `git -C ~/linux remote set-url origin git@github.com:tefloon/linux.git`
 
 ### 3. Secrets Retrieval
 
@@ -139,7 +126,6 @@ The script will look for notes with "secret" in the name, extract the contents p
 linux/
 ├── README.md                   # This file
 ├── setup.sh                    # Main setup orchestrator
-├── bootstrap.sh                # Root installation script
 ├── bin/                        # Custom utility scripts
 ├── scripts/                    # Modular setup scripts
 ├── dotfiles/                   # Configuration files (symlinked to ~/ preserving their relative paths)
@@ -302,8 +288,7 @@ dotfiles/.zshrc → ~/.zshrc
 - **Keybindings**: Modify `~/.config/hypr/hyprland/keybinds.lua`
 - **Autostart apps**: Update `~/.config/hypr/hyprland/execs.lua`
 - **Colors/theme**: Adjust `~/.config/hypr/hyprland/colors.lua` and Waybar configs
-- **Custom hosts**: Edit `dotfiles/hosts` (automatically linked to `/etc/hosts`)
-- **Drive mounts**: Edit `bootstrap.sh` to customize `/etc/fstab` entries
+- **Data disk**: `DISK_LABEL` and `LINKED_DIRS` in `scripts/setup-storage.sh`
 
 ---
 
