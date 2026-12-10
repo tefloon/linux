@@ -73,7 +73,7 @@ cd linux
 2. **Log in** and you should see your Hyprland desktop with:
    - Multiple Waybar instances (one per monitor)
    - Auto-started applications (Ferdium, Obsidian)
-   - Custom wallpaper and cursor theme (Bibata Modern Classic)
+   - Custom wallpaper and cursor theme (Catppuccin Mocha Dark)
 3. **Run `sudo tailscale up` to join the tailnet**
 4. **Run `retrieve-secrets.sh` to get all the SSH keys, .env, GPG etc. from Bitwarden**
 5. **Setup the SDDM theme by running `bash -c "$(curl -fsSL https://raw.githubusercontent.com/keyitdev/sddm-astronaut-theme/master/setup.sh)`"
@@ -127,7 +127,7 @@ The script will look for notes with "secret" in the name, extract the contents p
 
 ### System Enhancements
 - **Audio**: PipeWire with WirePlumber, EasyEffects
-- **Themes**: Bibata cursor theme, adw-gtk3-dark GTK theme
+- **Themes**: Catppuccin Mocha Dark cursor theme, adw-gtk3-dark GTK theme
 - **Fonts**: Development and UI font packages
 - **System**: `ntfs-3g` for NTFS support
 
@@ -240,7 +240,7 @@ Additional auto-starts:
 
 - **Shell**: Zsh with syntax highlighting, autosuggestions, and zoxide
 - **Theme**: adw-gtk3-dark (dark mode enabled)
-- **Cursor**: Bibata Modern Classic (24px)
+- **Cursor**: Catppuccin Mocha Dark (28px)
 - **Clipboard**: cliphist for text and image history
 - **Audio**: PipeWire + WirePlumber + EasyEffects
 
@@ -345,10 +345,8 @@ bash scripts/setup-dotfiles.sh
 
 If Electron apps don't respect cursor themes:
 ```bash
-# Create default cursor symlink
-sudo ln -sf ~/.local/share/icons/Bibata-Modern-Classic ~/.local/share/icons/default
-# Or system-wide
-sudo ln -sf /usr/share/icons/Bibata-Modern-Classic /usr/share/icons/default
+# Point the "default" cursor theme at the real one (setup-system.sh does this)
+ln -sfn /usr/share/icons/catppuccin-mocha-dark-cursors ~/.local/share/icons/default
 ```
 
 **Multi-Monitor Issues:**

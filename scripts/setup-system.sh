@@ -27,15 +27,18 @@ else
     status_skip "gsettings not available"
 fi
 
-CURRENT_STEP_MESSAGE="Setting cursor fallback for X11"
+CURRENT_STEP_MESSAGE="Setting cursor theme (Catppuccin Mocha Dark, 28)"
 status_msg
-if [[ -d "$HOME/.local/share/icons/Bibata-Modern-Classic" ]]; then
-    ln -sf "$HOME/.local/share/icons/Bibata-Modern-Classic" "$HOME/.local/share/icons/default"
-    sudo ln -sf /usr/share/icons/Bibata-Modern-Classic /usr/share/icons/default 2>/dev/null
-    gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Modern-Classic' 2>/dev/null
+CURSOR_THEME="catppuccin-mocha-dark-cursors"
+if [[ -d "/usr/share/icons/$CURSOR_THEME" ]]; then
+    # Fallback for apps that ignore XCURSOR_THEME (Electron, X11): ~/.local/share/icons/default
+    mkdir -p "$HOME/.local/share/icons"
+    ln -sfn "/usr/share/icons/$CURSOR_THEME" "$HOME/.local/share/icons/default"
+    gsettings set org.gnome.desktop.interface cursor-theme "$CURSOR_THEME" 2>/dev/null
+    gsettings set org.gnome.desktop.interface cursor-size 28 2>/dev/null
     status_ok
 else
-    status_skip "Bibata cursor theme not found"
+    status_skip "$CURSOR_THEME not installed (AUR catppuccin-cursors-mocha)"
 fi
 
 CURRENT_STEP_MESSAGE="Copying system configs to /etc/"

@@ -201,6 +201,7 @@ install_aur_pkg "ferdium-bin"             # Multi-platform messaging app
 install_aur_pkg "spotify"                 # Music streaming
 install_aur_pkg "helium-browser-bin"      # Fast, minimal, private, Chrome-based browser
 install_aur_pkg "adw-gtk-theme-git"       # Adwaita GTK theme (development version)
+install_aur_pkg "catppuccin-cursors-mocha" # Cursor theme (XCursor + hyprcursor), Mocha Dark used
 install_aur_pkg "hyprpicker"              # Wayland color picker utility
 install_aur_pkg "wlogout"                 # Wayland logout utility
 install_aur_pkg "rustdesk-bin"            # Remote system control utility
