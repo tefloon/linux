@@ -127,7 +127,7 @@ hl.window_rule({ match = { title = ".*DevTools.*" },              float = true }
 hl.window_rule({ match = { title = ".*DevTools.*" },          size = { 900, 700 }, center = true })
 -- hl.window_rule({ match = { class = "org.kde.kdeconnect.sms" }, size = { "45%", "45%" } })
 -- hl.window_rule({ match = { class = "org.kde.kdeconnect.app" }, size = { "45%", "45%" } })
-hl.window_rule({ match = { class = "dev.noctalia.luciole" },  size = { 1136, 684 }, center = true })
+hl.window_rule({ match = { class = "dev.noctalia.luciole" },  size = { 1136, 700 }, center = true })
 
 -- ==== Opacity ====  ($opacity lives in variables.lua)
 hl.window_rule({ match = { class = "ferdium" },              opacity = opacity })
