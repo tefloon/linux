@@ -18,6 +18,15 @@ else
     status_skip
 fi
 
+# tealdeer ships no pages; without a cache every `tldr` call errors out
+CURRENT_STEP_MESSAGE="Downloading tldr pages"
+status_msg
+if tldr --update >>"$LOG_FILE" 2>&1; then
+    status_ok
+else
+    status_skip "tldr --update failed (offline?) - see $LOG_FILE"
+fi
+
 # The XDG folders themselves are set by the user-dirs.dirs dotfile; the
 # symlinked ones come from setup-storage.sh, ~/claude from setup-syncthing.sh
 CURRENT_STEP_MESSAGE="Setting up home folders"
