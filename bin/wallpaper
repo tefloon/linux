@@ -1,0 +1,80 @@
+#!/bin/bash
+# wallpaper — pick a hyprpaper wallpaper in fzf, previewed live on the desktop.
+#
+#   wallpaper            browse ~/.local/share/wallpapers
+#   wallpaper FILE       add FILE to the collection, then browse with it on top
+#
+# Moving through the list sets the wallpaper live (all monitors).
+# Enter keeps it (repoints the `current` symlink hyprpaper.conf loads at startup);
+# Esc restores what was there before.
+#
+# Env: WALLPAPER_FIT — hyprpaper fit mode (default: cover)
+set -euo pipefail
+
+ASSETS="$HOME/linux/assets/wallpapers"     # real files (in the repo)
+LINKS="$HOME/.local/share/wallpapers"      # symlinks hyprpaper/this script reads
+CURRENT="$LINKS/current"                   # what hyprpaper.conf loads at startup
+FIT="${WALLPAPER_FIT:-cover}"
+SELF="$(realpath "$0")"
+
+apply() {  # apply PATH [MONITOR]
+    hyprctl hyprpaper wallpaper "${2:-},$1,$FIT" >/dev/null
+}
+
+case "${1:-}" in
+    --apply)   apply "$2"; exit ;;
+    --preview)
+        chafa -f sixels -s "${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}" "$2" 2>/dev/null \
+            || echo "(no preview)"
+        exit ;;
+    -h|--help) sed -n '2,11p' "$SELF" | sed 's/^# \{0,1\}//'; exit ;;
+esac
+
+# --- optional: add a new file to the collection --------------------------------
+first=""
+if [[ -n "${1:-}" ]]; then
+    src="$1"
+    [[ -f "$src" ]] || { echo "wallpaper: no such file: $src" >&2; exit 1; }
+    name="$(basename "$src")"
+    dest="$ASSETS/$name"
+    if [[ -e "$dest" ]] && ! cmp -s "$src" "$dest"; then
+        echo "wallpaper: $dest already exists (different file) — rename the source first" >&2
+        exit 1
+    fi
+    mkdir -p "$ASSETS" "$LINKS"
+    [[ -e "$dest" ]] || cp -- "$src" "$dest"
+    ln -sfn "$dest" "$LINKS/$name"
+    first="$LINKS/$name"
+    echo "added $name → $ASSETS"
+fi
+
+# --- remember what's showing now, per monitor, for Esc -------------------------
+mapfile -t before < <(hyprctl hyprpaper listactive)
+
+restore() {
+    local line
+    for line in "${before[@]}"; do
+        [[ "$line" == *": "* ]] && apply "${line#*: }" "${line%%: *}"
+    done
+}
+
+# --- list: "fullpath<TAB>name", newly added file first --------------------------
+list() {
+    [[ -n "$first" ]] && printf '%s\t%s\n' "$first" "$(basename "$first")"
+    find -L "$LINKS" -maxdepth 1 -type f \
+        \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' \) \
+        ! -name current ! -path "$first" -printf '%p\t%f\n' | sort -t$'\t' -k2
+}
+
+if choice="$(list | fzf \
+        --delimiter=$'\t' --with-nth=2 \
+        --prompt='wallpaper> ' --header='Enter: keep · Esc: restore' \
+        --preview="$SELF --preview {1}" --preview-window=right,65% \
+        --bind="focus:execute-silent($SELF --apply {1})")"; then
+    path="$(realpath "${choice%%$'\t'*}")"
+    apply "$path"
+    ln -sfn "$path" "$CURRENT"
+    echo "wallpaper set: $(basename "$path")"
+else
+    restore
+fi

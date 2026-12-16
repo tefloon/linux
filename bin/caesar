@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Caesar cipher: shift every letter N places along the alphabet.
+
+- reads text from arguments, or from stdin when none are given
+- keeps case; leaves digits, spaces, punctuation untouched
+- a multi-digit N cycles its digits as a key: `caesar 32` shifts the 1st
+  letter by 3, the 2nd by 2, the 3rd by 3 … (only letters use up a digit;
+  spaces and punctuation don't advance the key)
+- negative N (or -d) shifts back, i.e. decodes
+- --pl uses the 32-letter Polish alphabet (a ą b c ć d e ę … ź ż), so
+  diacritics are shifted too; otherwise only A–Z are, and ą, ł, … pass through
+"""
+
+import argparse
+import sys
+
+LATIN = "abcdefghijklmnopqrstuvwxyz"
+POLISH = "aąbcćdeęfghijklłmnńoóprsśtuwyzźż"
+
+
+def make_table(alphabet: str, shift: int) -> dict[int, str]:
+    """Build a str.translate table rotating `alphabet` (both cases) by `shift`."""
+    n = len(alphabet)
+    k = shift % n  # Python's % is always non-negative, so -3 works as 23
+    rotated = alphabet[k:] + alphabet[:k]
+    return str.maketrans(alphabet + alphabet.upper(), rotated + rotated.upper())
+
+
+class Shifter:
+    """Apply a cycle of shifts, one per letter, across repeated calls."""
+
+    def __init__(self, alphabet: str, shifts: list[int]):
+        self.letters = set(alphabet + alphabet.upper())
+        self.tables = [make_table(alphabet, k) for k in shifts]
+        self.pos = 0  # kept between lines, so the key runs on across stdin
+
+    def __call__(self, text: str) -> str:
+        if len(self.tables) == 1:
+            return text.translate(self.tables[0])
+        out = []
+        for ch in text:
+            if ch in self.letters:
+                ch = ch.translate(self.tables[self.pos % len(self.tables)])
+                self.pos += 1
+            out.append(ch)
+        return "".join(out)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Shift letters N places (Caesar cipher).",
+        epilog='example: echo "Kasia lubi placki" | caesar 4',
+    )
+    parser.add_argument("shift", type=int,
+                        help="places to shift (negative = back); several digits "
+                             "cycle per letter, e.g. 32 = 3,2,3,2…")
+    parser.add_argument("text", nargs="*", help="text to encode (default: stdin)")
+    parser.add_argument("-d", "--decode", action="store_true",
+                        help="shift backwards (undo a previous `caesar N`)")
+    parser.add_argument("--pl", action="store_true",
+                        help="use the 32-letter Polish alphabet")
+    args = parser.parse_args()
+
+    sign = -1 if (args.shift < 0) != args.decode else 1
+    shifts = [sign * int(d) for d in str(abs(args.shift))]
+    shift = Shifter(POLISH if args.pl else LATIN, shifts)
+
+    if args.text:
+        print(shift(" ".join(args.text)))
+    else:
+        for line in sys.stdin:  # streams, so it works on big inputs and pipes
+            sys.stdout.write(shift(line))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

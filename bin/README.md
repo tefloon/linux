@@ -2,6 +2,7 @@
 
 Located in `bin/` and automatically symlinked to `~/.local/bin`:
 
+- [`caesar`](#caesar---caesar-cipher) — shift letters N places (Caesar cipher)
 - [`cb`](#cb---clipboard-copy-tool) — print to stdout and copy to the clipboard in one pipe
 - [`create-playlist`](#create-playlist) — build an M3U playlist for an album folder (Jellyfin-friendly)
 - [`get-transcript`](#get-transcript---youtube-transcript-fetcher) — fetch a YouTube transcript to a file
@@ -18,6 +19,7 @@ Located in `bin/` and automatically symlinked to `~/.local/bin`:
 - [`screenshot-with-window`](#screenshot-with-window---screenshot-with-annotation) — screenshot, annotate, then copy
 - [`screenshot-float`](#screenshot-float---pin-a-screenshot-on-screen) — pin a region as a floating window (SUPER+F11)
 - [`tokens`](#tokens---token-counter) — count tokens in text or files
+- [`wallpaper`](#wallpaper---hyprpaper-picker) — pick a wallpaper in fzf with live desktop preview
 
 ## `cb` - Clipboard Copy Tool
 Prints to stdout AND copies to the clipboard (Wayland or X11) simultaneously. Perfect for piping command output:
@@ -115,6 +117,16 @@ This operates strictly on a PER-FILE basis - it never walks directories
 and never symlinks a directory, only individual files you name
 explicitly. Directory structure in the repo is recreated with mkdir -p
 as needed.
+
+## caesar - Caesar Cipher
+Shift every letter N places; case kept, everything else untouched.
+```bash
+   echo "Kasia lubi placki" | caesar 4     # Oewme pyfm tpegom
+   caesar 4 Kasia lubi placki              # same, text as arguments
+   caesar -d 4 Oewme pyfm tpegom           # decode (same as caesar -4)
+   caesar 32 aaaa bbb                      # digits cycle per letter: dcdc ede
+   caesar --pl 1 Zażółć                    # 32-letter Polish alphabet: Źąapmd
+```
 
 ## kebabify
 Rename files and folders to clean **kebab-case**.
@@ -246,3 +258,17 @@ Count tokens in text or files using tiktoken (OpenAI's tokenizer):
    tokens file.txt        # Count tokens in file
    echo "text" | tokens   # Count tokens from stdin
 ```
+
+## `wallpaper` - hyprpaper picker
+
+fzf over `~/.local/share/wallpapers` with a sixel preview (chafa). Moving through
+the list sets the wallpaper live via `hyprctl hyprpaper`; Enter keeps it, Esc restores.
+
+```bash
+   wallpaper                     # browse
+   wallpaper ~/downloads/x.jpg   # copy into assets/wallpapers, link it, browse with it on top
+   WALLPAPER_FIT=contain wallpaper
+```
+
+Persistence: `hyprpaper.conf` loads `~/.local/share/wallpapers/current`, a symlink
+the script repoints on Enter.

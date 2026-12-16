@@ -100,6 +100,7 @@ install_pkg "bat"                         # Nicely formatted file contents
 install_pkg "zoxide"                      # Last visited directories shortcut
 install_pkg "tealdeer"                    # Quick help for packages and commands
 install_pkg "fzf"                         # Fuzzy finder. Integrates with everything
+install_pkg "chafa"                       # Images in the terminal (sixel); wallpaper previews
 install_pkg "git-delta"                   # Comparing diffs
 install_pkg "sd"                          # Find and replace string in files
 install_pkg "dust"                        # Shows which dirs / files takes most space
