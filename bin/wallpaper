@@ -17,8 +17,17 @@ CURRENT="$LINKS/current"                   # what hyprpaper.conf loads at startu
 FIT="${WALLPAPER_FIT:-cover}"
 SELF="$(realpath "$0")"
 
+# Always set wallpapers per monitor by name. hyprpaper lets an explicit
+# per-monitor wallpaper shadow the "" (all monitors) fallback, so once any
+# monitor has been set by name, fallback-only changes stop showing.
+# The list is exported so fzf's --apply calls don't re-query it on every move.
+export WALLPAPER_MONITORS="${WALLPAPER_MONITORS:-$(hyprctl monitors -j | jq -r '.[].name' | paste -sd' ')}"
+
 apply() {  # apply PATH [MONITOR]
-    hyprctl hyprpaper wallpaper "${2:-},$1,$FIT" >/dev/null
+    local m
+    for m in ${2:-$WALLPAPER_MONITORS}; do
+        hyprctl hyprpaper wallpaper "$m,$1,$FIT" >/dev/null
+    done
 }
 
 case "${1:-}" in
