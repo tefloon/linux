@@ -5,7 +5,7 @@ scan_timeout = 50  # default is 30ms
 add_newline = false
 
 # Format
-format = """$directory$git_branch${custom.python}\n$username$character"""
+format = """$directory$git_branch$python\n$username$character"""
 
 [directory]
 style = "bold blue" 
@@ -22,12 +22,15 @@ error_symbol = "[❯](bold red)"
 symbol = ""
 style = "bold #ff6fef"  # Changed from purple to magenta for consistency
 
-[custom.python]
-command = 'basename "$VIRTUAL_ENV"'
-when = '[[ -n "$VIRTUAL_ENV" ]]'
+[python]
+format = "via [$symbol$virtualenv]($style) "
 symbol = " "
 style = "yellow"
-format = "via [$symbol$output]($style) "
+# Show only when a venv is active, not in every folder with Python files
+detect_extensions = []
+detect_files = []
+detect_folders = []
+generic_venv_names = [".venv", "venv"]  # Show the project folder's name instead
 
 [package]
 disabled = true  # Often slow, rarely useful

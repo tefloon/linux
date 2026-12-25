@@ -58,7 +58,7 @@
   "custom/moon": {
     "format": "{}",
     "tooltip": true,
-    "interval": 86410,
+    "interval": 1800,
     "exec": "python3 $HOME/.config/waybar/scripts/moon_phase.py", // Call Python directly
     "return-type": "json",
     "on-click": "xdg-open https://www.timeanddate.com/moon/phases/poland/warsaw"

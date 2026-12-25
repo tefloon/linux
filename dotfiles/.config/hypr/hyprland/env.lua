@@ -14,6 +14,15 @@ hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 hl.env("GDK_BACKEND", "wayland,x11")
 hl.env("SDL_VIDEODRIVER", "wayland")
+
+-- Redirect every SDL2 program to the system SDL (sdl2-compat on SDL3).
+-- Shipped games often bundle an ancient libSDL2 -- itch.io FNA builds such as
+-- Celeste carry one from ~2019, which stalls on modern controllers. SDL reads
+-- this at startup and forwards its API jump table to the library named here.
+-- If the override cannot be loaded (32-bit processes, Steam's container) SDL
+-- warns and falls back to the bundled copy, so this is safe to set globally.
+-- Escape hatch for a game that dislikes it:  SDL_DYNAMIC_API= ./TheGame
+hl.env("SDL_DYNAMIC_API", "/usr/lib/libSDL2-2.0.so.0")
 hl.env("CLUTTER_BACKEND", "wayland")
 hl.env("GNOME_DESKTOP_SESSION_ID", "")
 
