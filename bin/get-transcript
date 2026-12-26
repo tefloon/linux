@@ -4,6 +4,7 @@
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -50,14 +51,17 @@ def get_video_title(video_id):
         return video_id
 
 
-def title_to_filename(title):
-    """Convert a title to a safe kebab-case .txt filename."""
+def title_to_filename(title, max_stem=200):
+    """Convert a title to a safe kebab-case .txt filename.
+
+    max_stem caps the name before .txt (200 stays well under the ~255 limit).
+    """
     title = title.lower()
     # This single pass drops everything that isn't a word char, space, or hyphen
     # (apostrophes and quotes included), so no separate strip step is needed.
     title = re.sub(r'[^\w\s-]', '', title)
     title = re.sub(r'[-\s]+', '-', title).strip('-')
-    title = title[:200]  # stay well under the filesystem's ~255-char limit
+    title = title[:max_stem].strip('-')
     return f"{title or 'transcript'}.txt"
 
 
@@ -79,8 +83,12 @@ def main():
     print(f"Title: {title}")
 
     os.makedirs(args.output_dir, exist_ok=True)
-    filename = os.path.join(args.output_dir, title_to_filename(title))
-    print(f"Filename: {filename}")
+    kebabify = shutil.which('kebabify')
+    # Without kebabify, fall back to a blunt 20-char cut of the name.
+    filename = os.path.join(args.output_dir,
+                            title_to_filename(title, 200 if kebabify else 20))
+    if not kebabify:
+        print("Warning: kebabify not found, cutting the name to 20 chars.")
 
     print("\nFetching transcript...")
     try:
@@ -89,10 +97,14 @@ def main():
 
         with open(filename, 'w', encoding='utf-8') as f:
             f.write(full_text)
-
-        print(f"\n✓ Transcript saved to {filename}")
-        print(f"  ({len(full_text)} characters)")
-        print(f"  Language: {fetched.language}")
+        print(flush=True)  # keep our output ahead of kebabify's line
+        if kebabify:
+            # kebabify prints the "old -> new" rename line itself.
+            subprocess.run([kebabify, filename])
+            print("✓ Transcript saved", end='')
+        else:
+            print(f"✓ Transcript saved to {filename}", end='')
+        print(f" ({len(full_text)} characters, {fetched.language})")
 
     except TranscriptsDisabled:
         print("✗ Error: transcripts are disabled for this video.")
