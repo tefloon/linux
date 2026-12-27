@@ -151,6 +151,7 @@ hl.window_rule({ match = { class = "obsidian" }, workspace = "special:magic" })
 
 hl.window_rule({ match = { title = ".*YouTube.*" }, opacity = "1" })
 hl.window_rule({ match = { title = ".*Netflix.*" }, opacity = "1" })
+hl.window_rule({ match = { title = ".*HackerTube.*" }, opacity = "1" })
 
 -- per-window opacity - opaque
 hl.window_rule({ match = { class = "obsidian" }, opaque = true })
