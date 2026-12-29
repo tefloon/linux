@@ -26,6 +26,9 @@ import termios
 import tty
 
 FG = "#c0caf5"  # foot foreground (Tokyo Night)
+DIM = "#737aa2"  # tick labels and the stats header's labels
+AXIS = "#3b4261"  # bottom border, zero axes
+GRID = "#292e42"  # horizontal gridlines only
 FONT = "JetBrainsMono Nerd Font Propo,12"  # same family as foot; any fontconfig name works
 LINE_COLORS = ["#bb9af7", "#7dcfff", "#9ece6a", "#ff9e64", "#f7768e", "#e0af68"]
 DEFAULT_RANGE = (-10.0, 10.0)
@@ -89,27 +92,34 @@ def split_functions(expr):
     return [p.strip() for p in parts if p.strip()]
 
 
+def sample(funcs, lo, hi, pv=None, n=SAMPLES):
+    """Finite (x, y) points of each function, evaluated in Python (gnuplot syntax is valid Python)."""
+    ns = {k: getattr(math, k) for k in dir(math) if not k.startswith("_")}
+    ns.update(e=math.e, pi=math.pi, abs=abs)
+    ns.update(pv or {})
+    out = []
+    for f in funcs:
+        code = compile(f, "<expr>", "eval")
+        pts = []
+        for i in range(n):
+            x = ns["x"] = lo + (hi - lo) * (i + 0.5) / n
+            try:
+                y = float(eval(code, {"__builtins__": {}}, ns))
+            except (ValueError, ZeroDivisionError, OverflowError, TypeError):
+                continue
+            if math.isfinite(y):
+                pts.append((x, y))
+        out.append(pts)
+    return out
+
+
 def y_range(funcs, lo, hi, params=({},)):
     """Autoscale, unless poles (tan, 1/x) would squash everything: then clip to the bulk.
 
     params: parameter settings to sample over (the whole slider sweep -> one fixed axis).
     """
-    ns = {k: getattr(math, k) for k in dir(math) if not k.startswith("_")}
-    ns.update(e=math.e, pi=math.pi, abs=abs)
-    ys = []
     n = max(SAMPLES // len(params), 200)
-    codes = [compile(f, "<expr>", "eval") for f in funcs]
-    for pv in params:
-        ns.update(pv)
-        for code in codes:
-            for i in range(n):
-                ns["x"] = lo + (hi - lo) * (i + 0.5) / n
-                try:
-                    y = float(eval(code, {"__builtins__": {}}, ns))
-                except (ValueError, ZeroDivisionError, OverflowError, TypeError):
-                    continue
-                if math.isfinite(y):
-                    ys.append(y)
+    ys = [y for pv in params for pts in sample(funcs, lo, hi, pv, n) for _, y in pts]
     if len(ys) < 10:
         return None
     ys.sort()
@@ -119,6 +129,65 @@ def y_range(funcs, lo, hi, params=({},)):
         pad = 0.5 * bulk
         return p05 - pad, p95 + pad
     return None
+
+
+def nice_step(span, ticks=4):
+    """A 1/2/5 x 10^k tick spacing giving roughly `ticks` intervals over span."""
+    if not span > 0:
+        return None
+    raw = span / ticks
+    mag = 10 ** math.floor(math.log10(raw))
+    return next(m * mag for m in (1, 2, 5, 10) if m * mag >= raw * 0.999)
+
+
+def fmt(v):
+    return "0" if abs(v) < 1e-9 else f"{v:.3g}"
+
+
+def annotations(funcs, raw_funcs, lo, hi, yr, pv=None, title=None):
+    """Gnuplot commands for the easel-style extras: ~4 y ticks, a stats header, end-of-line labels."""
+    series = sample(funcs, lo, hi, pv)  # same density as gnuplot, so poles show up
+    cmds = ["unset label"]
+    ys = [y for pts in series for _, y in pts]
+    y_lo, y_hi = yr if yr else ((min(ys), max(ys)) if ys else (0, 0))
+    step = nice_step(y_hi - y_lo)
+    cmds.append(f"set ytics {step!r}" if step else "set ytics autofreq")
+
+    rows = []  # (fields, color): fields become aligned columns
+    for i, (pts, raw) in enumerate(zip(series, raw_funcs)):
+        color = LINE_COLORS[i % len(LINE_COLORS)]
+        letter = chr(ord("a") + i % 26)
+        if not pts:
+            rows.append(([letter, raw, "undefined on this range"], color))
+            continue
+        x_max, y_max = max(pts, key=lambda p: p[1])
+        x_min, y_min = min(pts, key=lambda p: p[1])
+        x_end, y_end = pts[-1]
+        mean = sum(y for _, y in pts) / len(pts)
+        rows.append(([
+            letter, raw,
+            f"max {fmt(y_max)} at x={fmt(x_max)}",
+            f"min {fmt(y_min)} at x={fmt(x_min)}",
+            f"end {fmt(y_end)}",
+            f"mean {fmt(mean)}",
+        ], color))
+        if yr:  # keep the label on screen when the end is clipped off (tan, 1/x)
+            y_end = min(max(y_end, yr[0]), yr[1])
+        cmds.append(f"set label \"{letter}\" at {x_end!r},{y_end!r} offset char 1,0 left tc rgb '{color}' front")
+
+    ncols = max(len(f) for f, _ in rows)
+    widths = [max((len(f[c]) for f, _ in rows if c < len(f)), default=0) for c in range(ncols)]
+    header = [(title, FG)] if title else []
+    header += [("   ".join(s.ljust(widths[c]) for c, s in enumerate(f)).rstrip(), color) for f, color in rows]
+
+    LINE = 1.35  # header line height, in character heights
+    for row, (text, color) in enumerate(header):
+        text = text.replace('"', "")
+        y = -(0.8 + LINE * row)  # rows hang from the image's top edge
+        cmds.append(f"set label \"{text}\" at screen 0, screen 1 offset char 1, char {y:.2f} left tc rgb '{color}'")
+    # header block + a clear gap before the plot area (which starts at the top y tick label)
+    cmds.append(f"set tmargin {0.8 + LINE * len(header) + 1.2:.2f}")
+    return "\n".join(cmds) + "\n"
 
 
 def plot_size():
@@ -146,15 +215,16 @@ def style(term_opts, w, h, lo, hi):
 set term sixelgd {term_opts} truecolor background '#1a1b26' size {w},{h} font '{FONT}'
 e = exp(1)
 set samples {SAMPLES}
-set border 3 lc rgb '{FG}'
-set tics nomirror textcolor rgb '{FG}'
-set key textcolor rgb '{FG}'
-set title textcolor rgb '{FG}'
-set grid lc rgb '#3b4261'
-set xzeroaxis lc rgb '#565f89'
-set yzeroaxis lc rgb '#565f89'
+set border 1 lc rgb '{AXIS}'
+set xtics out nomirror scale 0.5 textcolor rgb '{DIM}'
+set ytics nomirror scale 0 textcolor rgb '{DIM}'
+unset key  # end-of-line letters + the stats header replace it
+set grid noxtics ytics lc rgb '{GRID}'
+set xzeroaxis lc rgb '{AXIS}'
+set yzeroaxis lc rgb '{AXIS}'
 set xrange [{lo}:{hi}]
 set bmargin 4  # keep the x labels clear of the image's last row (see plot_size)
+set rmargin 6  # room for the end labels, and the last x tick label no longer gets clipped
 """
 
 
@@ -181,7 +251,11 @@ def report(stderr_lines):
 
 def static_plot(funcs, raw_funcs, lo, hi, yr):
     w, h = plot_size()
-    script = style("scroll", w, h, lo, hi) + yrange_cmd(yr) + "\n" + plot_cmd(funcs, raw_funcs) + "\n"
+    script = (
+        style("scroll", w, h, lo, hi) + yrange_cmd(yr) + "\n"
+        + annotations(funcs, raw_funcs, lo, hi, yr)
+        + plot_cmd(funcs, raw_funcs) + "\n"
+    )
     res = subprocess.run(["gnuplot"], input=script, text=True, stderr=subprocess.PIPE)
     report(res.stderr.splitlines())
     sys.exit(res.returncode)
@@ -252,8 +326,11 @@ def slider(funcs, raw_funcs, lo, hi, param):
         mode = "fixed y" if fixed else "auto y"
         gp.stdin.write(
             f"{name} = {v!r}\n{yrange_cmd(yr)}\n"
-            f"set title \"{name} = {v:.6g}     ←/→ step · H/L ×5 · a: {mode} · q quit\"\n"
-            f"{plot_cmd(funcs, raw_funcs)}\nprint \"{FRAME_DONE}\"\n"
+            + annotations(
+                funcs, raw_funcs, lo, hi, yr, {name: v},
+                title=f"{name} = {v:.6g}     ←/→ step · H/L ×5 · a: {mode} · q quit",
+            )
+            + f"{plot_cmd(funcs, raw_funcs)}\nprint \"{FRAME_DONE}\"\n"
         )
         gp.stdin.flush()
         for line in gp.stderr:  # wait for the frame, so held-down keys don't queue up frames

@@ -12,7 +12,8 @@ export SUDO_EDITOR=micro
 export PAGER="bat"
 export BAT_PAGER="less -RF"
 export LESS='-RFX'
-export BAT_THEME="OneHalfDark"
+export BAT_THEME="OneHalfDark-NoRed"
+
 # Prettier man pages. MANROFFOPT=-c keeps groff from emitting SGR codes that col -b can't strip.
 export MANPAGER="sh -c 'col -bx | bat --language=man --plain'"
 export MANROFFOPT="-c"

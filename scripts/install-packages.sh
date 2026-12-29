@@ -140,7 +140,7 @@ install_aur_pkg "wiki-tui"                # Wikipedia terminal interface
 install_pkg "hwinfo"                      # Hardware information
 install_pkg "fastfetch"                   # Display system info
 install_pkg "hyperfine"                   # Benchmark scripts / code
-install_pkg "libva-utils"                 # vainfo (bin/gpu-check)
+install_pkg "libva-utils"                 # vainfo
 
 # --- SECURITY & PRIVACY ---
 install_pkg "gnupg"                       # GPG encryption (for retrieve-secrets.sh)

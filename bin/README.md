@@ -4,14 +4,18 @@ Located in `bin/` and automatically symlinked to `~/.local/bin`:
 
 - [`caesar`](#caesar---caesar-cipher) — shift letters N places (Caesar cipher)
 - [`cb`](#cb---clipboard-copy-tool) — print to stdout and copy to the clipboard in one pipe
+- [`ccs`](#ccs---claude-code-sessions) — pick a Claude Code project or past session to start/resume
 - [`create-playlist`](#create-playlist) — build an M3U playlist for an album folder (Jellyfin-friendly)
+- [`dictate`](#dictate---voice-dictation) — voice dictation: record, transcribe with Whisper, type into the focused window
 - [`get-transcript`](#get-transcript---youtube-transcript-fetcher) — fetch a YouTube transcript to a file
-- [`get-transcript-host`](#get-transcript---youtube-transcript-fetcher) — native messaging host for the get-transcript browser button
+- [`gp`](#gp---inline-function-plotter) — plot math functions inline in the terminal (sixel), with sliders
 - [`graduate`](#graduate---symlink-helper) — move a config file to dotfiles repo and symlink it back
+- [`jpg2pdf`](#jpg2pdf---images-to-pdf) — combine a folder's JPG/PNG files into one PDF
 - [`kebabify`](#kebabify) — rename files and folders to kebab-case
 - [`lxc`](#lxc---disposable-arch-container) — spin up a throwaway Arch container
 - [`mdv`](#mdv---markdown-to-pdf) — create a temporary PDF from an MD and display it
 - [`mdd`](#mdd---markdown-directory-formatter) — dump directory contents as markdown for AI tools
+- [`music-viz`](#music-viz---music-analysis-for-llms) — turn a song into plots + a text report an LLM can "listen" to
 - [`ocr`](#ocr---ocr-screen-selection) — OCR a screen selection to the clipboard
 - [`picker`](#picker---color-picker) — pick a screen colour to the clipboard
 - [`screen-dimmer`](#screen-dimmer---screen-brightness-dimmer) — control screen brightness
@@ -19,6 +23,7 @@ Located in `bin/` and automatically symlinked to `~/.local/bin`:
 - [`screenshot-with-window`](#screenshot-with-window---screenshot-with-annotation) — screenshot, annotate, then copy
 - [`screenshot-float`](#screenshot-float---pin-a-screenshot-on-screen) — pin a region as a floating window (SUPER+F11)
 - [`tokens`](#tokens---token-counter) — count tokens in text or files
+- [`vault-backup`](#vault-backup---vaultwarden-to-bitwarden-mirror) — mirror the Vaultwarden vault into Bitwarden cloud
 - [`wallpaper`](#wallpaper---hyprpaper-picker) — pick a wallpaper in fzf with live desktop preview
 
 ## `cb` - Clipboard Copy Tool
@@ -28,6 +33,19 @@ Prints to stdout AND copies to the clipboard (Wayland or X11) simultaneously. Pe
    echo "Hello World" | cb
    cat file.txt | cb
 ```
+
+## `ccs` - Claude Code Sessions
+Project and session picker for Claude Code, built on the `~/claude/projects` notes:
+
+```bash
+   ccs                 # pick a project, start a fresh session in its folder (ctrl-o: its conversations)
+   ccs desk            # a unique query skips the picker
+   ccs -c              # pick a past conversation to resume (ctrl-n: fresh session in its folder)
+   ccs -l 50           # list the 50 most recent sessions
+   ccs -p desktop -l   # one project's sessions
+   ccs --rename 1a2b3c4d "new name"
+```
+Session IDs can be any unique prefix (e.g. the first 8 characters).
 
 ## create-playlist
 
@@ -65,6 +83,23 @@ For each directory given (default: the current one), `create-playlist`:
    create-playlist ~/rips/*/       # every album folder in a rip session
 ```
 
+## `dictate` - Voice Dictation
+First call starts recording, second call transcribes with whisper.cpp (GPU, Vulkan) and
+types the text into the focused window with `wtype` (also copied to the clipboard):
+
+```bash
+   dictate pl          # toggle; LANG = en (default) | pl | auto
+   dictate start en    # push-to-talk: bind to key press…
+   dictate stop        # …and to key release
+   dictate warm        # preload the cleanup model into VRAM (run at login)
+```
+
+- Uses `whisper-server` if it's listening (model stays in VRAM, ~0.2 s), otherwise one-shot `whisper-cli`.
+- A VAD model stops Whisper from inventing text for silence.
+- English output is cleaned up by S1-mini via ollama (fillers, false starts, self-corrections);
+  falls back to the raw text if ollama is down. Last raw/clean pair: `$XDG_RUNTIME_DIR/dictate/`.
+- Configured through `DICTATE_*` env vars (models, server URL, cleanup on/off and style); see the script header.
+
 ## get-transcript - YouTube Transcript Fetcher
 Fetch a YouTube video's transcript and save it as a kebab-case `.txt` file:
 
@@ -73,28 +108,18 @@ Fetch a YouTube video's transcript and save it as a kebab-case `.txt` file:
    get-transcript -o ~/downloads/transcripts VIDEO_ID   # save elsewhere (dir is created)
 ```
 
-**Browser button.** `get-transcript-host` is a native messaging host that lets the
-Helium extension in [`browser-extensions/get-transcript`](../browser-extensions/get-transcript)
-run this tool: click the toolbar button on a YouTube video and the transcript lands in
-`~/downloads/transcripts`, with a desktop notification (badge: `…` working, `✓` saved,
-`✗` failed, `!` host unreachable; hover for details).
-
-Setup on a new machine:
-1. `helium://extensions` → Developer mode → Load unpacked → `~/linux/browser-extensions/get-transcript`.
-   The manifest's `key` pins the ID to `micddklnmblfjkplfhkkkbpihdikccco`.
-2. Register the host (not in dotfiles — it holds an absolute path):
+## `gp` - Inline Function Plotter
+Plot functions right in foot (sixel, via gnuplot), written the way you'd write them on paper:
+`^` for powers, `e`/`pi`, `ln`, implicit multiplication (`2x`, `3(x+1)`).
 
 ```bash
-cat > ~/.config/net.imput.helium/NativeMessagingHosts/local.get_transcript.json <<EOF
-{
-  "name": "local.get_transcript",
-  "description": "Runs get-transcript for the get-transcript extension",
-  "path": "$HOME/linux/bin/get-transcript-host",
-  "type": "stdio",
-  "allowed_origins": ["chrome-extension://micddklnmblfjkplfhkkkbpihdikccco/"]
-}
-EOF
+   gp sin(x)
+   gp 2x^2 - 3x + 1
+   gp 'tan(x), 1/x' -5 5             # several functions, optional x range
+   gp b^x, x^2 0 3000 b=1.001..1.1   # slider for b
 ```
+Slider keys: ←/→ or h/l step, H/L big step, `a` toggles fixed/per-frame y axis, `q` quits.
+In zsh use the `noglob gp` alias so `( )` and `^` reach the script untouched.
 
 ## graduate - Symlink Helper
 Adopt one or more individual files into your dotfiles repo, moving each
@@ -126,6 +151,14 @@ Shift every letter N places; case kept, everything else untouched.
    caesar -d 4 Oewme pyfm tpegom           # decode (same as caesar -4)
    caesar 32 aaaa bbb                      # digits cycle per letter: dcdc ede
    caesar --pl 1 Zażółć                    # 32-letter Polish alphabet: Źąapmd
+```
+
+## `jpg2pdf` - Images to PDF
+Combine all JPG/PNG files in a folder, in alphabetical order, into one PDF:
+
+```bash
+   jpg2pdf                       # current dir → <dirname>.pdf inside it
+   jpg2pdf ~/scans out.pdf
 ```
 
 ## kebabify
@@ -206,7 +239,23 @@ Great for sharing code context with AI tools:
 ```bash
    mdd /path/to/project
    mdd .  # Current directory
+   mdd -n src  # print only, don't copy (also --nc)
 ```
+
+## `music-viz` - Music Analysis for LLMs
+Turn an audio file into pictures and a text report an LLM can "listen" to (a `uv run --script`,
+dependencies install themselves):
+
+```bash
+   music-viz song.flac               # writes ./song-viz/
+   music-viz song.flac -o out/ --no-separate
+```
+
+Outputs `overview.png` (waveform, loudness, spectrogram, chroma, melody, beats, brightness, stereo
+width, with sections shaded), `spectrum.png`, `ssm.png` (self-similarity / form), `report.md`
+(tempo, key, loudness, sections, chords, melody notes) and `stems/`. By default demucs splits off the
+vocal first (~2 GB download on first run, then ~40 s/song on CPU) so the melody comes from the vocal
+and the chords from the accompaniment.
 
 ## `ocr` - OCR Screen Selection
 Select a region of the screen and extract text using Tesseract OCR (supports Polish and English). Text is copied to clipboard:
@@ -258,6 +307,17 @@ Count tokens in text or files using tiktoken (OpenAI's tokenizer):
    tokens file.txt        # Count tokens in file
    echo "text" | tokens   # Count tokens from stdin
 ```
+
+## `vault-backup` - Vaultwarden to Bitwarden Mirror
+Mirror the self-hosted Vaultwarden vault into a Bitwarden cloud account. It snapshots the cloud
+item IDs, imports a fresh export, then deletes the snapshotted items, so the cloud vault is never
+empty and a failed run can just be re-run.
+
+```bash
+   vault-backup --dry-run
+   vault-backup
+```
+The master password comes from the keyring (`secret-tool store --label='vault-backup master password' service vault-backup type master-password`) or a prompt. A fresh login needs a TOTP code, so the first run must be interactive.
 
 ## `wallpaper` - hyprpaper picker
 

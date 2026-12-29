@@ -165,6 +165,16 @@ hl.window_rule({ match = { class = "Modded Slay the Spire" }, fullscreen = true 
 -- original also had `maximize on`; no direct Lua prop, using fullscreen.
 hl.window_rule({ match = { title = "This War of Mine" },     fullscreen = true })
 hl.window_rule({ match = { class = "Slay the Spire" },       fullscreen = true })
+-- StS2 runs native Wayland (launch option --display-driver wayland; Xwayland
+-- hangs on 2nd+ launch per boot). Native, so the xwayland opaque rule misses it
+-- and the catch-all opacity/blur hits it; its own "fullscreen" only maximizes.
+-- No `immediate`: tearing made it freeze mid-run (stuck waiting on a frame
+-- release from the compositor; leaving fullscreen unstuck it).
+hl.window_rule({ match = { class = "Slay the Spire 2" }, fullscreen = true, opaque = true, no_blur = true, opacity = "1" })
+-- Baldur's Gate 3 (Vulkan, native Wayland window, class `bg3`): same story as
+-- StS2 — not Xwayland, so the catch-all opacity/blur would hit it.
+-- No `immediate` (see the StS2 freeze above).
+hl.window_rule({ match = { class = "^bg3$" }, fullscreen = true, opaque = true, no_blur = true, opacity = "1" })
 hl.window_rule({ match = { class = "Kodi" },                 fullscreen = true })
 
 -- Layer rules
